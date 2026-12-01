@@ -1161,21 +1161,17 @@
       if (!sel) return;
       const metodos = parseMetodos(state.config.metodos_pago);
       const prev = sel.value;
-      const subtotalBase = calcularSubtotalBaseCarrito();
-      const permiteCuotas = cumpleMinimoCuotas(subtotalBase);
 
       sel.innerHTML = metodos.map(m => {
         const esCuota = esMetodoCuotas(m);
-        const disabledAttr = (esCuota && !permiteCuotas) ? "disabled" : "";
         const label = esCuota ? `${m} (mín. $${MONTO_MINIMO_CUOTAS_USD.toFixed(2)})` : m;
-        return `<option value="${escAttr(m)}" ${disabledAttr}>${escHtml(label)}</option>`;
+        return `<option value="${escAttr(m)}">${escHtml(label)}</option>`;
       }).join("");
 
-      if (prev && metodos.includes(prev) && !(esMetodoCuotas(prev) && !permiteCuotas)) {
+      if (prev && metodos.includes(prev)) {
         sel.value = prev;
-      } else {
-        const primerDisponible = metodos.find(m => !(esMetodoCuotas(m) && !permiteCuotas)) || metodos[0];
-        if (primerDisponible) sel.value = primerDisponible;
+      } else if (metodos[0]) {
+        sel.value = metodos[0];
       }
     }
 
